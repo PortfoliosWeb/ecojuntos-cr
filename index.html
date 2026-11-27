@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#344b32" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>EcoJuntos CR — Plataforma de Voluntariado Ambiental & Comunidad</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="logo.jpg" type="image/jpeg" />
+  <link rel="apple-touch-icon" href="logo.jpg" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <!-- Top Header Full Web (Estilo Strava Web) -->
+    <header class="top-header" aria-label="Navegación superior">
+      <div class="top-header-inner">
+        <div class="header-left">
+          <button type="button" class="brand-pill" id="btnOpenCircularInfo" title="Inicio EcoJuntos CR">
+            <img src="logo.jpg" alt="Logo EcoJuntos Voluntariado CR" class="brand-logo-img" />
+            <span>EcoJuntos CR</span>
+          </button>
+
+          <!-- Navegación Web de Escritorio -->
+          <nav class="desktop-top-nav" aria-label="Menú principal">
+            <button type="button" class="top-nav-link active" data-tab="view-home">🏠 Inicio</button>
+            <button type="button" class="top-nav-link" data-tab="view-map">🗺️ Mapa CR</button>
+            <button type="button" class="top-nav-link" data-tab="view-record">⏺️ Registrar</button>
+            <button type="button" class="top-nav-link" data-tab="view-groups">🤝 Grupos & Jornadas</button>
+            <button type="button" class="top-nav-link" data-tab="view-chat">💬 Chat</button>
+            <button type="button" class="top-nav-link" data-tab="view-circular">📿 Tienda Circular</button>
+            <button type="button" class="top-nav-link" data-tab="view-admin">🏛️ Panel Admin / ORG</button>
+          </nav>
+        </div>
+
+        <div class="header-right">
+          <button type="button" class="header-cta-btn" id="btnOpenCreateCampaign">
+            ＋ <span>Crear Jornada</span>
+          </button>
+          <button type="button" class="circle-icon-btn" id="btnToggleSearch" title="Buscar jornadas, ríos o clubes" aria-label="Buscar">
+            🔍
+          </button>
+          <button type="button" class="circle-icon-btn" id="btnQuickChat" title="Chats de cuadrilla" aria-label="Abrir chats">
+            💬
+          </button>
+          <button type="button" class="circle-icon-btn" id="btnNotifs" title="Notificaciones" aria-label="Notificaciones">
+            🔔
+            <span class="notif-badge" id="notifCount">2</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Barra de Búsqueda en Tiempo Real -->
+    <div class="search-drawer" id="searchDrawer">
+      <div class="search-drawer-inner">
+        <div class="search-input-wrap">
+          <span>🔍</span>
+          <input type="search" id="globalSearchInput" placeholder="Buscar por río, playa, cantón o club en Costa Rica..." aria-label="Buscar en EcoJuntos CR" />
+          <button type="button" id="btnClearSearch" style="border:none; background:none; cursor:pointer; font-weight:800; color:var(--brown-soft);">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contenedor Principal Full Web -->
+    <div class="view-container">
+      <!-- ==========================================
+           TAB 1: INICIO (Dashboard Web 2 Columnas)
+           ========================================== -->
+      <section class="tab-view active" id="view-home" aria-label="Inicio y Feed">
+        <div class="home-web-grid">
+          <!-- Columna Izquierda: Logo Oficial + Racha + Impacto Nacional + Accesos Rápidos -->
+          <aside class="home-sidebar">
+            <div class="sidebar-logo-hero">
+              <img src="logo.jpg" alt="EcoJuntos Voluntariado CR" />
+              <div>
+                <h2 style="font-size:1.1rem; margin-block-end:2px;">EcoJuntos CR</h2>
+                <p style="font-size:0.78rem; color:var(--brown-soft);">
+                  Voluntariado ambiental de corta duración y economía circular en Costa Rica.
+                </p>
+              </div>
+            </div>
+
+            <div class="streak-section">
+              <div class="streak-header">
+                <span class="streak-title">Tu racha ambiental</span>
+                <button type="button" class="share-pill-btn" id="btnShareStreak">
+                  📤 Compartir
+                </button>
+              </div>
+              <div class="streak-row">
+                <div class="streak-flame-box">
+                  <div class="flame-badge" id="streakWeeksBadge">🌱 3</div>
+                  <span class="flame-label">Semanas</span>
+                </div>
+                <div class="week-days" id="weekDaysRow" aria-label="Días de la semana"></div>
+              </div>
+            </div>
+
+            <div class="impact-strip" aria-label="Impacto nacional en tiempo real">
+              <div class="impact-stat">
+                <span class="impact-val" id="globalKgStat">1,420 kg</span>
+                <span class="impact-lbl">Residuos retirados</span>
+              </div>
+              <div class="impact-stat">
+                <span class="impact-val" id="globalBottlesStat">8,950</span>
+                <span class="impact-lbl">Botellas → Pulseras</span>
+              </div>
+              <div class="impact-stat">
+                <span class="impact-val" id="globalVolStat">642</span>
+                <span class="impact-lbl">Voluntarios CR</span>
+              </div>
+            </div>
+
+            <div class="product-card">
+              <span class="product-badge">⚡ Micro-voluntariado CR</span>
+              <h3>Participa desde 2 horas</h3>
+              <p style="font-size:0.84rem; color:var(--brown-soft);">
+                Encuentra limpiezas cercanas en ríos, playas y parques sin necesidad de viajar varios días. Cada botella plástica recolectada financia guantes y bolsas para nuevas jornadas.
+              </p>
+              <button type="button" class="primary-btn" data-tab-jump="view-map">
+                🗺️ Explorar Mapa de Costa Rica
+              </button>
+            </div>
+          </aside>
+
+          <!-- Columna Derecha: Feed Social Comunitario -->
+          <div>
+            <div class="feed-grid" id="feedContainer"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 2: MAPA & EXPLORA (Geolocalización Real)
+           ========================================== -->
+      <section class="tab-view" id="view-map" aria-label="Mapa de campañas en Costa Rica">
+        <div class="filter-bar-row">
+          <div class="filter-chips" role="tablist">
+            <button type="button" class="chip active" data-filter="all">📍 Todas en CR</button>
+            <button type="button" class="chip" data-filter="short">⚡ Cortas (1.5 - 3 hrs)</button>
+            <button type="button" class="chip" data-filter="river">🌊 Ríos y Playas</button>
+            <button type="button" class="chip" data-filter="urban">🌳 Parques GAM</button>
+          </div>
+
+          <div class="map-toolbar">
+            <button type="button" class="secondary-btn" id="btnLocateMe">📍 Ir a mi ubicación GPS</button>
+            <button type="button" class="action-link-btn" id="btnCreateFromMap">＋ Nueva campaña aquí</button>
+          </div>
+        </div>
+
+        <div class="map-box">
+          <div id="crMap" aria-label="Mapa interactivo de campañas en Costa Rica"></div>
+        </div>
+
+        <div class="block-header">
+          <h2>Jornadas disponibles cerca de ti</h2>
+          <span style="font-size:0.84rem; color:var(--brown-soft); font-weight:700;" id="mapResultsCount">4 activas</span>
+        </div>
+
+        <div class="events-big-grid" id="mapCampaignsList"></div>
+      </section>
+
+      <!-- ==========================================
+           TAB 3: REGISTRAR JORNADA (Estilo Strava Record)
+           ========================================== -->
+      <section class="tab-view" id="view-record" aria-label="Cronómetro y registro de jornada">
+        <div class="record-web-grid">
+          <div class="live-tracker-card">
+            <span class="product-badge" style="background:rgba(255,255,255,0.16); color:var(--bg-cream);">
+              📡 GPS Costa Rica · Trazabilidad en Vivo
+            </span>
+            <h2 style="color:var(--bg-cream); margin-block-start:10px;">Cronómetro de Jornada</h2>
+            <div class="timer-display" id="liveTimerDisplay">00:00:00</div>
+            <p style="font-size:0.84rem; opacity:0.88; margin-block-end:16px;" id="liveTimerStatus">
+              Inicia el cronómetro durante tu limpieza o registra los datos en el formulario
+            </p>
+
+            <div style="display:flex; gap:10px; justify-content:center; margin-block-end:16px;">
+              <button type="button" class="primary-btn" id="btnStartPauseTimer" style="background:#8cd47e; color:var(--brown-dark); inline-size:auto; padding:10px 24px;">
+                ▶ Iniciar Jornada
+              </button>
+              <button type="button" class="secondary-btn" id="btnResetTimer">
+                Reiniciar
+              </button>
+            </div>
+
+            <div class="live-counters-grid">
+              <div class="counter-box">
+                <span style="font-size:0.78rem; opacity:0.9;">Residuos (kg)</span>
+                <div class="counter-controls">
+                  <button type="button" class="step-btn" id="btnKgMinus">−</button>
+                  <strong style="font-size:1.35rem;" id="liveKgVal">8.5</strong>
+                  <button type="button" class="step-btn" id="btnKgPlus">＋</button>
+                </div>
+              </div>
+              <div class="counter-box">
+                <span style="font-size:0.78rem; opacity:0.9;">Botellas PET (uds)</span>
+                <div class="counter-controls">
+                  <button type="button" class="step-btn" id="btnBottlesMinus">−</button>
+                  <strong style="font-size:1.35rem;" id="liveBottlesVal">65</strong>
+                  <button type="button" class="step-btn" id="btnBottlesPlus">＋</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="product-card">
+            <h3>Guardar y publicar en el Feed</h3>
+            <form id="logImpactForm">
+              <div class="form-field">
+                <label for="inputActivityTitle">Título de tu actividad</label>
+                <span id="title-hint" class="hint">Ej. Limpieza matutina en Río Torres o Playa Jacó</span>
+                <input
+                  id="inputActivityTitle"
+                  type="text"
+                  required
+                  minlength="4"
+                  aria-describedby="title-hint"
+                  value="Limpieza matutina en Parque La Sabana"
+                />
+                <div class="error-msg">Por favor escribe un título de al menos 4 caracteres.</div>
+              </div>
+
+              <div class="form-field">
+                <label for="inputActivityPlace">Ubicación / Cantón en Costa Rica</label>
+                <input id="inputActivityPlace" type="text" required value="Mata Redonda, San José" />
+              </div>
+
+              <div class="form-field">
+                <label for="inputActivityDesc">Notas de la jornada y residuos recolectados</label>
+                <textarea id="inputActivityDesc" rows="3" required>Separamos botellas PET limpias para el taller de pulseras de EcoJuntos CR y retiramos microplásticos.</textarea>
+              </div>
+
+              <div class="form-field">
+                <label for="inputActivityPhoto">Fotografía de evidencia (Opcional)</label>
+                <input id="inputActivityPhoto" type="file" accept="image/*" />
+              </div>
+
+              <button type="submit" class="primary-btn">
+                ✓ Publicar Jornada y Sumar a mi Pasaporte
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 4: GRUPOS (Retos, Clubes y Jornadas)
+           ========================================== -->
+      <section class="tab-view" id="view-groups" aria-label="Grupos, Retos, Clubes y Jornadas">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+          <div class="sub-tabs" role="tablist">
+            <button type="button" class="sub-tab-btn" data-subtab="challenges">Retos</button>
+            <button type="button" class="sub-tab-btn" data-subtab="clubs">Clubes</button>
+            <button type="button" class="sub-tab-btn active" data-subtab="events">Jornadas</button>
+          </div>
+          <button type="button" class="action-link-btn" id="btnNewEventFromGroups">＋ Crear Nueva Jornada</button>
+        </div>
+
+        <!-- SUB-TAB A: JORNADAS (EVENTS) -->
+        <div class="subtab-panel active" id="subtab-events">
+          <div class="block-header">
+            <h2>Eventos de Clubes Locales</h2>
+            <span style="font-size:0.82rem; color:var(--brown-soft); font-weight:700;">Calendario de corta duración</span>
+          </div>
+
+          <div class="horizontal-scroll" id="localClubEventsCarousel"></div>
+
+          <div class="block-header">
+            <h2>Grandes Jornadas Costa Rica</h2>
+            <span style="font-size:0.82rem; color:var(--brown-soft); font-weight:700;">Inscripción en 1 clic</span>
+          </div>
+
+          <div class="events-big-grid" id="featuredRacesList"></div>
+        </div>
+
+        <!-- SUB-TAB B: CLUBES AMBIENTALES -->
+        <div class="subtab-panel" id="subtab-clubs">
+          <div class="block-header">
+            <h2>Clubes y Comunidades CR</h2>
+            <span style="font-size:0.82rem; color:var(--brown-soft); font-weight:700;">Únete a tu cantón o universidad</span>
+          </div>
+          <div class="clubs-grid" id="clubsContainer"></div>
+        </div>
+
+        <!-- SUB-TAB C: RETOS MENSUALES -->
+        <div class="subtab-panel" id="subtab-challenges">
+          <div class="block-header">
+            <h2>Retos Ambientales del Mes</h2>
+            <span style="font-size:0.82rem; color:var(--brown-soft); font-weight:700;">Suma medallas y horas TCU</span>
+          </div>
+          <div class="clubs-grid" id="challengesContainer"></div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 5: CHAT COMUNITARIO (Hostelworld UI)
+           ========================================== -->
+      <section class="tab-view" id="view-chat" aria-label="Chat de cuadrillas y provincias">
+        <div class="chat-header-box">
+          <h1>Chat de Cuadrillas</h1>
+          <button type="button" class="threads-pill" id="btnFilterMyThreads">
+            💬 Solo mis cuadrillas inscritas
+          </button>
+        </div>
+
+        <div class="city-finder-row" id="btnFindCanton">
+          <div class="city-finder-left">
+            <div class="globe-circle">🌎</div>
+            <div>
+              <strong id="selectedProvinceLabel">Buscar mi provincia o cantón (Todas)</strong>
+              <p style="font-size:0.82rem; color:var(--brown-soft);">Filtra las cuadrillas activas en las 7 provincias de Costa Rica</p>
+            </div>
+          </div>
+          <span style="font-size:1.3rem; font-weight:800;">›</span>
+        </div>
+
+        <div class="chat-list-section">
+          <p style="font-size:0.84rem; color:var(--brown-soft); font-weight:800; margin-block-end:12px;">
+            Salas de coordinación activa (Transporte compartido, guantes y punto de encuentro)
+          </p>
+          <div id="chatRoomsList"></div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 6: CIRCULAR & TÚ (Pulseras + Pasaporte)
+           ========================================== -->
+      <section class="tab-view" id="view-circular" aria-label="Economía circular y perfil del voluntario">
+        <div class="circular-top-grid">
+          <!-- Tarjeta de Perfil Editable + Certificado -->
+          <div class="product-card">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div class="user-avatar" id="profileAvatarBox">PQ</div>
+                <div>
+                  <h3 id="profileUserName">Pablo Quesada</h3>
+                  <p style="font-size:0.8rem; color:var(--brown-soft);" id="profileUserCanton">
+                    San José, Costa Rica · TCU / Voluntariado Activo
+                  </p>
+                </div>
+              </div>
+              <button type="button" class="secondary-btn" id="btnEditProfile">Editar Perfil</button>
+            </div>
+
+            <div class="strava-metrics" style="margin-block:12px 8px;">
+              <div class="metric-item">
+                <span class="metric-label">Horas Verificadas</span>
+                <span class="metric-number" id="userHoursStat">11.5 h</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">Residuos Retirados</span>
+                <span class="metric-number" id="userKgStat">34.2 kg</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">Jornadas</span>
+                <span class="metric-number" id="userEventsStat">4</span>
+              </div>
+            </div>
+
+            <button type="button" class="primary-btn" id="btnPrintCert">
+              📄 Descargar Certificado Oficial (TCU / Bandera Azul)
+            </button>
+          </div>
+
+          <!-- Economía Circular (Botellas -> Pulseras -> Kits de Limpieza) -->
+          <div class="circular-hero">
+            <div>
+              <h2>♻️ Sostenibilidad & Economía Circular</h2>
+              <p>Transformamos las botellas plásticas recolectadas en pulseras y accesorios. El <strong>100% de los ingresos</strong> compra bolsas, guantes e implementos para las próximas jornadas.</p>
+            </div>
+            <div class="fund-progress-box">
+              <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:800;">
+                <span>Fondo de Kits de Limpieza (Meta Mensual)</span>
+                <span id="kitsProgressLabel">74% financiado</span>
+              </div>
+              <div class="fund-progress-bar">
+                <div class="fund-progress-fill" id="kitsProgressBar" style="inline-size:74%;"></div>
+              </div>
+              <span style="font-size:0.76rem; opacity:0.9;" id="kitsFundedDetail">
+                148 pares de guantes y 320 bolsas financiadas este mes
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="block-header">
+          <h2>Catálogo de Accesorios con Trazabilidad</h2>
+          <span style="font-size:0.82rem; color:var(--green-dark); font-weight:800;">SINPE Móvil o Tarjeta</span>
+        </div>
+
+        <div class="shop-grid" id="braceletShopList"></div>
+
+        <div class="block-header" style="margin-block-start:28px;">
+          <h2>Mis Pulseras Adquiridas y Comprobantes</h2>
+        </div>
+        <div id="myPurchasesContainer" class="clubs-grid"></div>
+      </section>
+
+      <!-- ==========================================
+           TAB 7: PANEL ADMINISTRATIVO / ORGANIZACIONES
+           ========================================== -->
+      <section class="tab-view" id="view-admin" aria-label="Panel Administrativo para Organizaciones Ambientales">
+        <div class="block-header" style="margin-block-start:0;">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <img src="logo.jpg" alt="EcoJuntos CR" style="inline-size:52px; block-size:52px; border-radius:50%; border:2px solid var(--green-dark);" />
+            <div>
+              <h2>Panel Administrativo y Gestión de Organizaciones</h2>
+              <p style="font-size:0.84rem; color:var(--brown-soft);">
+                Control de campañas, validación de asistencia QR, inventario de economía circular y exportación de base de datos.
+              </p>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="secondary-btn" id="btnExportCsv">📊 Exportar Base de Datos (.CSV)</button>
+            <button type="button" class="header-cta-btn" id="btnAdminNewCamp">＋ Publicar Nueva Campaña</button>
+          </div>
+        </div>
+
+        <!-- KPIs Administrativos -->
+        <div class="admin-kpi-grid">
+          <div class="admin-kpi-card">
+            <span style="font-size:0.76rem; color:var(--brown-soft); font-weight:700;">Campañas Activas en CR</span>
+            <span class="kpi-num" id="adminKpiCampaigns">4</span>
+            <span style="font-size:0.75rem; color:var(--green-dark); font-weight:700;">100% con chat y GPS activo</span>
+          </div>
+          <div class="admin-kpi-card">
+            <span style="font-size:0.76rem; color:var(--brown-soft); font-weight:700;">Inscripciones Totales</span>
+            <span class="kpi-num" id="adminKpiSignups">232</span>
+            <span style="font-size:0.75rem; color:var(--green-dark); font-weight:700;">Check-in QR habilitado</span>
+          </div>
+          <div class="admin-kpi-card">
+            <span style="font-size:0.76rem; color:var(--brown-soft); font-weight:700;">Botellas PET en Acopio</span>
+            <span class="kpi-num" id="adminKpiBottles">8,950 uds</span>
+            <span style="font-size:0.75rem; color:var(--green-dark); font-weight:700;">Para transformar en pulseras</span>
+          </div>
+          <div class="admin-kpi-card">
+            <span style="font-size:0.76rem; color:var(--brown-soft); font-weight:700;">Fondo para Guantes y Bolsas</span>
+            <span class="kpi-num" id="adminKpiFunds">₡248,500</span>
+            <span style="font-size:0.75rem; color:var(--green-dark); font-weight:700;" id="adminKpiKitsSummary">148 guantes · 320 bolsas</span>
+          </div>
+        </div>
+
+        <!-- Tabla Responsiva de Gestión de Campañas (Modern Web Guidance: responsive-table) -->
+        <div tabindex="0" role="region" aria-labelledby="admin-campaigns-caption" class="table-wrapper">
+          <table>
+            <caption id="admin-campaigns-caption">
+              Base de Datos de Jornadas Ambientales y Control de Asistencia
+            </caption>
+            <thead>
+              <tr>
+                <th>Jornada / Campaña</th>
+                <th>Provincia / Lugar</th>
+                <th>Fecha y Duración</th>
+                <th>Voluntarios</th>
+                <th>Meta Circular</th>
+                <th>Acciones Admin</th>
+              </tr>
+            </thead>
+            <tbody id="adminCampaignsTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Gestión de Economía Circular (Acopio -> Pulseras -> Kits) -->
+        <div class="circular-top-grid">
+          <div class="product-card">
+            <span class="product-badge">🏭 Taller de Economía Circular</span>
+            <h3>Producir Nuevo Lote de Pulseras</h3>
+            <p style="font-size:0.84rem; color:var(--brown-soft);">
+              Convierte las botellas plásticas recolectadas en las jornadas en nuevas pulseras disponibles en la tienda para financiar más implementos de limpieza.
+            </p>
+            <button type="button" class="primary-btn" id="btnAdminProduceBatch">
+              ♻️ Transformar 200 Botellas en +25 Pulseras para la Tienda
+            </button>
+          </div>
+
+          <div class="product-card">
+            <span class="product-badge">🧤 Despacho de Implementos</span>
+            <h3>Asignar Kits de Limpieza a Próxima Jornada</h3>
+            <p style="font-size:0.84rem; color:var(--brown-soft);">
+              Utiliza los ingresos generados por la venta de pulseras para despachar guantes reutilizables y bolsas biodegradables a las organizaciones locales.
+            </p>
+            <button type="button" class="primary-btn" id="btnAdminDispatchKits">
+              📦 Despachar +20 Guantes y +50 Bolsas a Cuadrillas
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Barra Flotante Inferior para Dispositivos Móviles -->
+    <div class="bottom-nav-wrap">
+      <nav class="bottom-pill-nav" aria-label="Navegación móvil">
+        <button type="button" class="nav-item active" data-tab="view-home">
+          <span class="nav-icon">🏠</span>
+          <span>Inicio</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="view-map">
+          <span class="nav-icon">🗺️</span>
+          <span>Mapa</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="view-record">
+          <span class="nav-icon">⏺️</span>
+          <span>Registrar</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="view-groups">
+          <span class="nav-icon">🤝</span>
+          <span>Grupos</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="view-circular">
+          <span class="nav-icon">📿</span>
+          <span>Circular</span>
+        </button>
+      </nav>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       MODAL 1: CREAR NUEVA JORNADA AMBIENTAL
+       ========================================================= -->
+  <dialog id="createCampaignDialog" closedby="any" aria-labelledby="createCampTitle">
+    <div class="dialog-header">
+      <h2 id="createCampTitle">Crear Jornada de Limpieza</h2>
+      <button type="button" class="close-icon-btn" data-close-dialog="createCampaignDialog">✕</button>
+    </div>
+    <form id="createCampaignForm">
+      <div class="form-field">
+        <label for="campTitleInput">Nombre de la campaña</label>
+        <input id="campTitleInput" type="text" required minlength="4" placeholder="Ej. Limpieza Río Segundo en Alajuela" />
+      </div>
+      <div class="form-field">
+        <label for="campLocationInput">Punto de encuentro y Cantón</label>
+        <input id="campLocationInput" type="text" required placeholder="Ej. Puente Río Segundo, Alajuela" />
+      </div>
+      <div class="form-field">
+        <label for="campProvinceSelect">Provincia</label>
+        <select id="campProvinceSelect">
+          <option value="San José">San José</option>
+          <option value="Alajuela">Alajuela</option>
+          <option value="Cartago">Cartago</option>
+          <option value="Heredia">Heredia</option>
+          <option value="Puntarenas">Puntarenas</option>
+          <option value="Guanacaste">Guanacaste</option>
+          <option value="Limón">Limón</option>
+        </select>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-field">
+          <label for="campDateInput">Fecha</label>
+          <input id="campDateInput" type="date" required value="2026-11-28" />
+        </div>
+        <div class="form-field">
+          <label for="campDurationSelect">Duración corta</label>
+          <select id="campDurationSelect">
+            <option value="1.5 horas (8:00 AM - 9:30 AM)">1.5 horas</option>
+            <option value="2 horas (8:00 AM - 10:00 AM)" selected>2 horas</option>
+            <option value="3 horas (7:30 AM - 10:30 AM)">3 horas</option>
+            <option value="4 horas (8:00 AM - 12:00 PM)">4 horas</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-field">
+        <label for="campCategorySelect">Ecosistema</label>
+        <select id="campCategorySelect">
+          <option value="river">🌊 Río o Playa</option>
+          <option value="urban">🌳 Parque Urbano / Comunidad</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="campGoalInput">Meta de botellas plásticas para pulseras</label>
+        <input id="campGoalInput" type="number" min="20" value="250" required />
+      </div>
+
+      <!-- Tarifa Fija de Creación de Evento: ₡3.000 -->
+      <div style="background:var(--green-tint); border:1.5px solid var(--green-dark); padding:12px 14px; border-radius:12px; margin-block-end:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-block-end:4px;">
+          <strong style="font-size:0.86rem; color:var(--green-dark);">Tarifa de Creación de Evento</strong>
+          <strong style="font-size:1.05rem; color:var(--brown-dark);">₡3.000 (Fijo)</strong>
+        </div>
+        <p style="font-size:0.75rem; color:var(--brown-soft);">
+          Incluye kit inicial de bolsas y guantes para el organizador, publicación en el mapa GPS y sala de chat grupal.
+        </p>
+      </div>
+
+      <div class="form-field">
+        <label for="campPayMethod">Método de pago (₡3.000)</label>
+        <select id="campPayMethod">
+          <option value="SINPE Móvil (8888-3265 · EcoJuntos CR)">📱 SINPE Móvil (8888-3265 · EcoJuntos CR)</option>
+          <option value="Tarjeta Débito / Crédito">💳 Tarjeta Débito / Crédito</option>
+        </select>
+      </div>
+
+      <button type="submit" class="primary-btn">Pagar ₡3.000 y Publicar Jornada en Mapa 🌿</button>
+    </form>
+  </dialog>
+
+  <!-- =========================================================
+       MODAL 1-B: INSCRIPCIÓN DE VOLUNTARIO (APORTE VOLUNTARIO > ₡0)
+       ========================================================= -->
+  <dialog id="volunteerSignupDialog" closedby="any" aria-labelledby="volSignupTitle">
+    <div class="dialog-header">
+      <h2 id="volSignupTitle">Inscripción a Jornada</h2>
+      <button type="button" class="close-icon-btn" data-close-dialog="volunteerSignupDialog">✕</button>
+    </div>
+    <form id="volunteerSignupForm">
+      <div style="background:var(--brown-tint); padding:12px 14px; border-radius:12px; margin-block-end:14px;">
+        <strong id="volSignupCampName" style="display:block; font-size:0.95rem;"></strong>
+        <span id="volSignupCampMeta" style="font-size:0.78rem; color:var(--brown-soft); display:block;"></span>
+      </div>
+
+      <div class="form-field">
+        <label for="volContributionInput">Aporte voluntario para insumos (Mayor a ₡0)</label>
+        <span id="vol-contrib-hint" class="hint">
+          Elige un monto sugerido o escribe tu aporte voluntario en colones (mínimo ₡1 para financiar guantes y bolsas).
+        </span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-block:6px 8px;">
+          <button type="button" class="chip" data-preset-colones="500">₡500</button>
+          <button type="button" class="chip active" data-preset-colones="1000">₡1.000</button>
+          <button type="button" class="chip" data-preset-colones="2000">₡2.000</button>
+          <button type="button" class="chip" data-preset-colones="3000">₡3.000</button>
+        </div>
+        <input
+          id="volContributionInput"
+          type="number"
+          min="1"
+          step="1"
+          required
+          value="1000"
+          aria-describedby="vol-contrib-hint"
+        />
+        <div class="error-msg">El aporte voluntario debe ser mayor a ₡0 colones (mínimo ₡1).</div>
+      </div>
+
+      <div style="background:var(--green-tint); padding:10px 12px; border-radius:10px; margin-block-end:12px; font-size:0.78rem; color:var(--green-dark); font-weight:700;" id="volContributionImpactText">
+        ♻️ Con tu aporte de ₡1.000 financias 2 pares de guantes y 6 bolsas para tu jornada.
+      </div>
+
+      <div class="form-field">
+        <label for="volPayMethodSelect">Método de pago</label>
+        <select id="volPayMethodSelect">
+          <option value="SINPE Móvil (8888-3265 · EcoJuntos CR)">📱 SINPE Móvil (8888-3265)</option>
+          <option value="Tarjeta Débito / Crédito">💳 Tarjeta Débito / Crédito</option>
+        </select>
+      </div>
+
+      <button type="submit" class="primary-btn" id="btnSubmitVolSignup">
+        Aportar ₡1.000 y Obtener mi Pase QR 🎟️
+      </button>
+    </form>
+  </dialog>
+
+  <!-- =========================================================
+       MODAL 2: PASE QR DE ASISTENCIA + DESCARGA CALENDARIO .ICS
+       ========================================================= -->
+  <dialog id="qrPassDialog" closedby="any" aria-labelledby="qrPassTitle">
+    <div class="dialog-header">
+      <h2 id="qrPassTitle">Pase QR de Voluntario</h2>
+      <button type="button" class="close-icon-btn" data-close-dialog="qrPassDialog">✕</button>
+    </div>
+    <p id="qrPassSubtitle" style="font-size:0.82rem; color:var(--brown-soft);"></p>
+    <div class="qr-ticket-box">
+      <div id="qrSvgContainer" style="display:flex; justify-content:center; margin-block-end:8px;"></div>
+      <strong id="qrCodeSerial" style="font-size:0.85rem; letter-spacing:0.08em; display:block;"></strong>
+      <span style="font-size:0.73rem; color:var(--green-dark); font-weight:700;">
+        Presenta este código al coordinador para validar tus horas y bolsas
+      </span>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button type="button" class="primary-btn" id="btnDownloadIcs">📅 Agregar a mi Calendario (.ics)</button>
+      <button type="button" class="secondary-btn" id="btnCancelRegistration" style="color:var(--error-red);">
+        Cancelar mi inscripción
+      </button>
+    </div>
+  </dialog>
+
+  <!-- =========================================================
+       MODAL 3: CHAT GRUPAL EN VIVO (ESTILO HOSTELWORLD)
+       ========================================================= -->
+  <dialog id="chatRoomDialog" closedby="any" aria-labelledby="chatRoomTitle">
+    <div class="dialog-header">
+      <div>
+        <h2 id="chatRoomTitle" style="font-size:1.05rem;">Cuadrilla</h2>
+        <span id="chatRoomSub" style="font-size:0.74rem; color:var(--green-dark); font-weight:700;"></span>
+      </div>
+      <button type="button" class="close-icon-btn" data-close-dialog="chatRoomDialog">✕</button>
+    </div>
+    <div class="chat-messages-box" id="chatMessagesContainer"></div>
+    <div style="display:flex; gap:6px; margin-block-end:8px; overflow-x:auto;">
+      <button type="button" class="chip" data-quick-msg="🚗 Tengo 3 campos en carro, ¿alguien ocupa ride?">🚗 Ofrecer ride</button>
+      <button type="button" class="chip" data-quick-msg="🧤 Yo llevo guantes y bolsas extra del fondo circular">🧤 Llevo guantes</button>
+      <button type="button" class="chip" data-quick-msg="📍 ¿Exactamente en qué punto nos vemos?">📍 Punto exacto</button>
+    </div>
+    <form id="chatSendForm" class="chat-input-row">
+      <input type="text" id="chatMessageInput" placeholder="Escribe al grupo..." required />
+      <button type="submit" class="primary-btn" style="inline-size:auto; padding:9px 16px;">Enviar</button>
+    </form>
+  </dialog>
+
+  <!-- =========================================================
+       MODAL 4: CHECKOUT DE PULSERAS (SINPE MÓVIL / TARJETA)
+       ========================================================= -->
+  <dialog id="checkoutDialog" closedby="any" aria-labelledby="checkoutTitle">
+    <div class="dialog-header">
+      <h2 id="checkoutTitle">Comprar Accesorio Circular</h2>
+      <button type="button" class="close-icon-btn" data-close-dialog="checkoutDialog">✕</button>
+    </div>
+    <form id="checkoutForm">
+      <div style="background:var(--brown-tint); padding:12px; border-radius:12px; margin-block-end:12px;">
+        <strong id="checkoutProdName" style="display:block; font-size:0.92rem;"></strong>
+        <span id="checkoutProdImpact" style="font-size:0.76rem; color:var(--green-dark); font-weight:700;"></span>
+      </div>
+      <div class="form-field">
+        <label for="checkoutQty">Cantidad</label>
+        <input id="checkoutQty" type="number" min="1" max="10" value="1" required />
+      </div>
+      <div class="form-field">
+        <label for="checkoutMethod">Método de pago (Costa Rica)</label>
+        <select id="checkoutMethod">
+          <option value="SINPE Móvil (8888-3265 · EcoJuntos CR)">📱 SINPE Móvil (8888-3265)</option>
+          <option value="Tarjeta Débito / Crédito Nacional">💳 Tarjeta Débito / Crédito</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="checkoutDelivery">Entrega</label>
+        <select id="checkoutDelivery">
+          <option value="Retiro en tu próxima jornada de voluntariado (Gratis)">🌿 Retirar en mi próxima jornada (Gratis)</option>
+          <option value="Envío por Correos de Costa Rica">📦 Envío por Correos de Costa Rica</option>
+        </select>
+      </div>
+      <p style="font-size:0.92rem; font-weight:800; margin-block-end:12px;">
+        Total a aportar: <span id="checkoutTotalColones">₡3.000</span>
+      </p>
+      <button type="submit" class="primary-btn">Confirmar Compra y Financiar Kits 📿</button>
+    </form>
+  </dialog>
+
+  <!-- =========================================================
+       MODAL 5: SELECTOR DE PROVINCIA (CHAT HOSTELWORLD)
+       ========================================================= -->
+  <dialog id="provinceDialog" closedby="any" aria-labelledby="provinceDialogTitle">
+    <div class="dialog-header">
+      <h2 id="provinceDialogTitle">Filtrar por Provincia en CR</h2>
+      <button type="button" class="close-icon-btn" data-close-dialog="provinceDialog">✕</button>
+    </div>
+    <div id="provinceListButtons" style="display:flex; flex-direction:column; gap:8px;"></div>
+  </dialog>
+
+  <!-- =========================================================
+       MODAL 6: EDITAR PERFIL DE VOLUNTARIO
+       ========================================================= -->
+  <dialog id="profileDialog" closedby="any" aria-labelledby="profileDialogTitle">
+    <div class="dialog-header">
+      <h2 id="profileDialogTitle">Editar Perfil de Voluntario</h2>
+      <button type="button" class="close-icon-btn" data-close-dialog="profileDialog">✕</button>
+    </div>
+    <form id="profileEditForm">
+      <div class="form-field">
+        <label for="profNameInput">Nombre completo (Para certificados TCU / RSE)</label>
+        <input id="profNameInput" type="text" required minlength="3" />
+      </div>
+      <div class="form-field">
+        <label for="profEmailInput">Correo electrónico</label>
+        <span id="prof-email-hint" class="hint">Formato: correo@ejemplo.com</span>
+        <input id="profEmailInput" type="email" required aria-describedby="prof-email-hint" />
+        <div class="error-msg">Ingresa un correo válido.</div>
+      </div>
+      <div class="form-field">
+        <label for="profCantonInput">Cantón y Universidad / Empresa</label>
+        <input id="profCantonInput" type="text" required />
+      </div>
+      <button type="submit" class="primary-btn">Guardar Cambios</button>
+    </form>
+  </dialog>
+
+  <!-- =========================================================
+       MODAL 7: AVISOS / NOTIFICACIONES
+       ========================================================= -->
+  <dialog id="toastDialog" closedby="any" aria-labelledby="toastDialogTitle">
+    <div class="dialog-header">
+      <h2 id="toastDialogTitle">EcoJuntos CR</h2>
+      <button type="button" class="close-icon-btn" data-close-dialog="toastDialog">✕</button>
+    </div>
+    <div id="toastDialogBody" style="font-size:0.88rem; color:var(--brown-soft); margin-block-end:16px;"></div>
+    <button type="button" class="primary-btn" data-close-dialog="toastDialog">Listo</button>
+  </dialog>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="app.js"></script>
+</body>
+</html>

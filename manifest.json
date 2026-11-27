@@ -1,0 +1,24 @@
+{
+  "name": "EcoJuntos CR — Voluntariado & Comunidad",
+  "short_name": "EcoJuntos CR",
+  "description": "Conectando voluntarios con jornadas ambientales cortas, comunidad y economía circular en Costa Rica.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fbfaf8",
+  "theme_color": "#344b32",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
